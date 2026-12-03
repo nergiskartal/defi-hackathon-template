@@ -34,3 +34,8 @@ artifacts/
 contracts/lib/
 contracts/broadcast/**/dry-run/
 contracts/broadcast/**/*.lock
+
+# Vercel CLI link
+.vercel/
+# Local preview config
+.claude/
