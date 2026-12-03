@@ -1,4 +1,8 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
+import type { Address } from 'viem'
+import { Send } from './Send'
+import { Pending } from './Pending'
+import { Security } from './Security'
 import { useAccount, useConnect, useDisconnect, useSwitchChain } from 'wagmi'
 import { chain } from './config'
 import { PasskeyTest } from './PasskeyTest'
@@ -43,7 +47,8 @@ function Wallet() {
   )
 }
 
-function KasamTab() {
+/** Shows `children(vault)` once a wallet on Fuji with a vault is connected; otherwise the right next step. */
+function VaultGate({ children }: { children: (vault: Address) => ReactNode }) {
   const { isConnected, chainId } = useAccount()
   const { owner, vault, isLoading, refetch } = useMyVault()
 
@@ -63,11 +68,13 @@ function KasamTab() {
     )
   }
   if (isLoading) return <p className="muted">Kasan aranıyor…</p>
-  return vault ? <Dashboard vault={vault} /> : <CreateVault owner={owner} onCreated={refetch} />
+  if (!vault) return <CreateVault owner={owner} onCreated={refetch} />
+  return <>{children(vault)}</>
 }
 
 export function App() {
   const [tab, setTab] = useState<Tab>('kasam')
+  const [refreshKey, setRefreshKey] = useState(0)
 
   return (
     <div className="app">
@@ -91,13 +98,20 @@ export function App() {
       <main>
         {tab === 'test' ? (
           <PasskeyTest />
-        ) : tab === 'kasam' ? (
-          <KasamTab />
         ) : (
-          <section className="card">
-            <h2>{TABS.find((t) => t.id === tab)?.label}</h2>
-            <p className="muted">Bu bölüm hazırlanıyor.</p>
-          </section>
+          <VaultGate>
+            {(vault) =>
+              tab === 'kasam' ? (
+                <Dashboard vault={vault} />
+              ) : tab === 'gonder' ? (
+                <Send vault={vault} onDone={() => setRefreshKey((k) => k + 1)} />
+              ) : tab === 'bekleyen' ? (
+                <Pending vault={vault} refreshKey={refreshKey} />
+              ) : (
+                <Security vault={vault} />
+              )
+            }
+          </VaultGate>
         )}
       </main>
 

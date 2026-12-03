@@ -84,3 +84,13 @@ a.chainlink:hover { color: var(--text); }
 
 .card.danger { border-color: color-mix(in srgb, var(--warn) 40%, var(--line)); }
 button.big { width: 100%; padding: 14px; font-size: 1.05rem; }
+
+.label { display: block; font-size: 0.85rem; color: var(--muted); margin: 12px 0 4px; }
+.forecast { background: var(--bg); border: 1px dashed var(--line); border-radius: 10px; padding: 10px 12px; }
+.notice { border-left: 3px solid var(--accent); padding: 6px 12px; margin-top: 12px; }
+.notice p { margin: 4px 0; }
+button.secondary { background: transparent; color: var(--text); border-color: var(--line); }
+.list { list-style: none; padding: 0; margin: 8px 0; }
+.list > li.pending { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+.list.compact li { padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 0.92rem; }
+.pending-head { margin-bottom: 4px; }

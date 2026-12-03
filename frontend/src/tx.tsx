@@ -1,5 +1,11 @@
 import { useState } from 'react'
-import { BaseError, ContractFunctionRevertedError, UserRejectedRequestError, type Hash } from 'viem'
+import {
+  BaseError,
+  ContractFunctionRevertedError,
+  UserRejectedRequestError,
+  type Hash,
+  type TransactionReceipt,
+} from 'viem'
 import { usePublicClient } from 'wagmi'
 import { txUrl } from './config'
 
@@ -35,7 +41,7 @@ export function friendlyError(e: unknown): string {
 
 export type TxState =
   | { status: 'idle' }
-  | { status: 'signing' }
+  | { status: 'signing'; note?: string }
   | { status: 'pending'; hash: Hash }
   | { status: 'success'; hash: Hash }
   | { status: 'error'; message: string; hash?: Hash }
@@ -45,8 +51,9 @@ export function useTx() {
   const client = usePublicClient()
   const [state, setState] = useState<TxState>({ status: 'idle' })
 
-  async function run(send: () => Promise<Hash>): Promise<boolean> {
-    setState({ status: 'signing' })
+  /** Returns the receipt on success, undefined otherwise (the state then holds the error). */
+  async function run(send: () => Promise<Hash>, note?: string): Promise<TransactionReceipt | undefined> {
+    setState({ status: 'signing', note })
     let hash: Hash | undefined
     try {
       hash = await send()
@@ -54,13 +61,13 @@ export function useTx() {
       const receipt = await client!.waitForTransactionReceipt({ hash })
       if (receipt.status !== 'success') {
         setState({ status: 'error', message: 'İşlem zincirde başarısız oldu.', hash })
-        return false
+        return undefined
       }
       setState({ status: 'success', hash })
-      return true
+      return receipt
     } catch (e) {
       setState({ status: 'error', message: friendlyError(e), hash })
-      return false
+      return undefined
     }
   }
 
@@ -82,7 +89,7 @@ export function TxStatus({ state, success }: { state: TxState; success: string }
     case 'idle':
       return null
     case 'signing':
-      return <p className="muted">Cüzdanında ya da açılan pencerede onay ver…</p>
+      return <p className="muted">{state.note ?? 'Cüzdanında ya da açılan pencerede onay ver…'}</p>
     case 'pending':
       return (
         <p className="muted">
