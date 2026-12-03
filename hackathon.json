@@ -4,10 +4,16 @@
   "project": {
     "name": "TODO",
     "oneLiner": "TODO: one sentence, what it does and for whom",
-    "tracks": ["TODO: trading | lending | payments | infra | rwa | tokenization"]
+    "tracks": [
+      "TODO: trading | lending | payments | infra | rwa | tokenization"
+    ]
   },
   "team": [
-    { "name": "TODO", "github": "TODO", "role": "TODO" }
+    {
+      "name": "TODO",
+      "github": "TODO",
+      "role": "TODO"
+    }
   ],
   "links": {
     "repository": "TODO: https://github.com/you/your-fork",
@@ -26,10 +32,22 @@
       "address": "0xF8b10481BC9Ef97D252cBe5f0835258b27DAA96E",
       "deployTx": "0x84e635d414bcaab0b0d208cd62e13e9bed8ce0c4b54056cf8eb29ef3ff3a863b",
       "verified": true
+    },
+    {
+      "name": "GuardVault (demo vault)",
+      "role": "The demo user's vault, created through GuardVaultFactory.createVault from the live site; guardian is a passkey verified with the secp256r1 precompile",
+      "chainId": 43113,
+      "address": "0xF0be1aA943B16201fc9FfE0972363EfEBEa2911d",
+      "deployTx": "0xf2fead2556a7ab4d4b368e85045a63c2d57e608947c06e061238e4de8bdaff67",
+      "verified": false
     }
   ],
   "demoTransactions": [
-    { "what": "TODO: the user action this transaction shows", "chainId": 43113, "txHash": "" }
+    {
+      "what": "User opens a vault from the live site (passkey guardian, $0.50 daily limit, 120 s new-payee delay, 0.15 AVAX deposit)",
+      "chainId": 43113,
+      "txHash": "0xf2fead2556a7ab4d4b368e85045a63c2d57e608947c06e061238e4de8bdaff67"
+    }
   ],
   "mocked": [],
   "aiTools": "Claude (Opus) on claude.ai: GuardVault contract and tests (3 Dec 2026, after kickoff). Claude Code with the Avalanche MCP server: setup, deployment and frontend."
