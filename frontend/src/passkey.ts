@@ -1,5 +1,5 @@
 import { WebAuthnP256 } from 'ox'
-import { bytesToHex, concat, sha256, stringToBytes, toHex, type Hex } from 'viem'
+import { bytesToHex, concat, pad, sha256, stringToBytes, type Hex } from 'viem'
 
 /** The guardian passkey's public key, as the vault stores it (bytes32 x, bytes32 y). */
 export type GuardianKey = { credentialId: string; x: Hex; y: Hex }
@@ -26,10 +26,12 @@ export async function createGuardianKey(label: string): Promise<GuardianKey> {
     user: { id: userId, name: label, displayName: label },
     authenticatorSelection: { residentKey: 'required', userVerification: 'required' },
   })
+  // ox returns the coordinates as hex strings; normalise to exactly 32 bytes each.
+  const { x, y } = credential.publicKey
   return {
     credentialId: credential.id,
-    x: toHex(credential.publicKey.x, { size: 32 }),
-    y: toHex(credential.publicKey.y, { size: 32 }),
+    x: pad(x, { size: 32 }),
+    y: pad(y, { size: 32 }),
   }
 }
 
