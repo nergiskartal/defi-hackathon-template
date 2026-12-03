@@ -20,12 +20,12 @@
   "l1": null,
   "deployments": [
     {
-      "name": "TODO: contract name",
-      "role": "TODO: what it does in the product",
+      "name": "GuardVaultFactory",
+      "role": "Deploys one GuardVault per user (anti-fraud AVAX vault with passkey guardian) and tracks them; holds the Chainlink AVAX/USD feed every vault uses",
       "chainId": 43113,
-      "address": "0x0000000000000000000000000000000000000000",
-      "deployTx": "",
-      "verified": false
+      "address": "0xF8b10481BC9Ef97D252cBe5f0835258b27DAA96E",
+      "deployTx": "0x84e635d414bcaab0b0d208cd62e13e9bed8ce0c4b54056cf8eb29ef3ff3a863b",
+      "verified": true
     }
   ],
   "demoTransactions": [

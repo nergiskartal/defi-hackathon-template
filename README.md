@@ -93,7 +93,7 @@ and the explorer for verified source. If your project deploys nothing, write
 
 | Network | Contract / purpose | Address | Explorer link | Verified source |
 |---|---|---|---|---|
-| TODO: e.g. Avalanche Fuji | TODO | `0x…` | TODO | TODO: Yes / No |
+| Avalanche Fuji (43113) | `GuardVaultFactory`: deploys one `GuardVault` per user and tracks them; holds the Chainlink AVAX/USD feed (`0x5498BB86BC934c8D34FDA08E81D444153d0D06aD`) and max price age (86400 s) every vault uses | `0xF8b10481BC9Ef97D252cBe5f0835258b27DAA96E` | [Snowtrace](https://testnet.snowtrace.io/address/0xF8b10481BC9Ef97D252cBe5f0835258b27DAA96E) · [deploy tx](https://testnet.snowtrace.io/tx/0x84e635d414bcaab0b0d208cd62e13e9bed8ce0c4b54056cf8eb29ef3ff3a863b) | Yes |
 
 ### 3.2 Transactions the demo shows
 

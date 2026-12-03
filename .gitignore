@@ -32,3 +32,5 @@ artifacts/
 
 # Foundry libraries (install with forge install, see README section 11)
 contracts/lib/
+contracts/broadcast/**/dry-run/
+contracts/broadcast/**/*.lock
