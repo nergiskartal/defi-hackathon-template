@@ -29,3 +29,6 @@ artifacts/
 !.vscode/extensions.json
 !.vscode/mcp.json
 *.log
+
+# Foundry libraries (install with forge install, see README section 11)
+contracts/lib/

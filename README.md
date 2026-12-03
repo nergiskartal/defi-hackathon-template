@@ -24,7 +24,7 @@
 -->
 
 > [!IMPORTANT]
-> **Participant?** Fork this repo, build your project in the fork and fill in this README and `hackathon.json`. Full instructions are in [docs/PARTICIPANT_GUIDE.md](docs/PARTICIPANT_GUIDE.md), the rules are in [HACKATHON.md](https://avax-defi-hackathon.vercel.app/HACKATHON.md), and a filled-in example is in [docs/EXAMPLE_README.md](docs/EXAMPLE_README.md). Delete this notice when you start.
+> **Participant?** Fork this repo, build your project in the fork and fill in this README and `hackathon.json`. Full instructions are in [docs/PARTICIPANT_GUIDE.md](docs/PARTICIPANT_GUIDE.md), the rules are in [HACKATHON.md](https://hackathon.4visiontalks.com/HACKATHON.md), and a filled-in example is in [docs/EXAMPLE_README.md](docs/EXAMPLE_README.md). Delete this notice when you start.
 
 # TODO: Project name
 
@@ -124,8 +124,8 @@ starter kits are fine; list them. AI use is unlimited; say how you used it.
 -->
 
 - **First commit of the project:** TODO: date and time, with timezone (after kickoff)
-- **Open-source libraries / starter kits:** TODO: name and link, e.g. OpenZeppelin, `forge init`, `create-next-app`. Or "None".
-- **How you used AI:** TODO: which tools (e.g. Claude Code with the Avalanche MCP server, Cursor, Codex) and what for (contracts, tests, frontend, docs, debugging).
+- **Open-source libraries / starter kits:** [OpenZeppelin Contracts v5.5.0](https://github.com/OpenZeppelin/openzeppelin-contracts) (`ReentrancyGuard`, `WebAuthn`/`P256`, `Base64`), [forge-std](https://github.com/foundry-rs/forge-std), [Foundry](https://github.com/foundry-rs/foundry).
+- **How you used AI:** The contract (`contracts/src/GuardVault.sol`) and its tests (`contracts/test/GuardVault.t.sol`) were written with Claude (Opus) on claude.ai on 3 Dec 2026, 10:40–10:56 Istanbul, after kickoff; not published or taken from another project before. Setup, deployment and frontend were done with Claude Code, using the Avalanche MCP server for docs and onchain lookups.
 
 ---
 
@@ -230,15 +230,16 @@ Never put real API keys, private keys, seed phrases or passwords anywhere in
 this repo. Name the services someone needs an account for; they bring their own.
 -->
 
-**Prerequisites:** TODO: runtimes and versions (e.g. Node.js 22+, Foundry), and a wallet with Fuji test AVAX from https://build.avax.network/console/primary-network/faucet.
+**Prerequisites:** [Foundry](https://getfoundry.sh) 1.10+ (installs solc 0.8.28 on first build), and a wallet with Fuji test AVAX from https://build.avax.network/console/primary-network/faucet.
 
 ```bash
-git clone TODO: your repo URL
-cd TODO: repo folder
+git clone https://github.com/nergiskartal/defi-hackathon-template.git
+cd defi-hackathon-template
 cp .env.example .env   # then add your own keys
-TODO: install command
-TODO: run command
+cd contracts && forge install foundry-rs/forge-std OpenZeppelin/openzeppelin-contracts@v5.5.0 --no-git && forge test
 ```
+
+`contracts/lib/` is not committed; the `forge install` line above fetches the libraries.
 
 **Environment variables:** variable names and what they are for. Values stay in your own `.env`, which is never committed.
 
@@ -246,9 +247,10 @@ TODO: run command
 |---|---|---|
 | `FUJI_RPC_URL` | Yes | Fuji RPC endpoint |
 | `PRIVATE_KEY` | Only to deploy | Fuji-only deployer key |
-| TODO | Yes / No | TODO |
+| `PRICE_FEED` | Only to deploy | Chainlink AVAX/USD feed passed to `GuardVaultFactory` (Fuji: `0x5498BB86BC934c8D34FDA08E81D444153d0D06aD`) |
+| `MAX_PRICE_AGE` | No | Seconds after which the price counts as stale and every send needs the guardian (default 86400) |
 
-**Tests:** TODO: how to run them and what they cover, e.g. `forge test` → every function that moves funds.
+**Tests:** `cd contracts && forge test` runs 25 tests (24 unit, 1 fuzz) in `contracts/test/GuardVault.t.sol`: new-payee delay and cancel, address-poisoning lookalikes, USD daily limit with guardian approval, stale/broken price feed fail-safe, passkey signature checks (wrong key, replay, wrong action, no user verification), freeze/unfreeze, guardian key rotation, and failed payouts.
 
 ## 12. Project structure
 
