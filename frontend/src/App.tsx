@@ -2,6 +2,9 @@ import { useState } from 'react'
 import { useAccount, useConnect, useDisconnect, useSwitchChain } from 'wagmi'
 import { chain } from './config'
 import { PasskeyTest } from './PasskeyTest'
+import { CreateVault } from './CreateVault'
+import { Dashboard } from './Dashboard'
+import { useMyVault } from './useVault'
 
 type Tab = 'kasam' | 'gonder' | 'bekleyen' | 'guvenlik' | 'test'
 
@@ -40,8 +43,31 @@ function Wallet() {
   )
 }
 
+function KasamTab() {
+  const { isConnected, chainId } = useAccount()
+  const { owner, vault, isLoading, refetch } = useMyVault()
+
+  if (!isConnected || !owner) {
+    return (
+      <section className="card">
+        <h2>Hoş geldin</h2>
+        <p className="muted">Başlamak için sağ üstten cüzdanını bağla.</p>
+      </section>
+    )
+  }
+  if (chainId !== chain.id) {
+    return (
+      <section className="card">
+        <p className="muted">Sağ üstten Fuji test ağına geç.</p>
+      </section>
+    )
+  }
+  if (isLoading) return <p className="muted">Kasan aranıyor…</p>
+  return vault ? <Dashboard vault={vault} /> : <CreateVault owner={owner} onCreated={refetch} />
+}
+
 export function App() {
-  const [tab, setTab] = useState<Tab>('test')
+  const [tab, setTab] = useState<Tab>('kasam')
 
   return (
     <div className="app">
@@ -65,6 +91,8 @@ export function App() {
       <main>
         {tab === 'test' ? (
           <PasskeyTest />
+        ) : tab === 'kasam' ? (
+          <KasamTab />
         ) : (
           <section className="card">
             <h2>{TABS.find((t) => t.id === tab)?.label}</h2>

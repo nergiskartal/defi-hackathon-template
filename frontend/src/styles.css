@@ -60,3 +60,27 @@ button.link { background: none; border: none; color: var(--muted); padding: 0 0 
 .warn { color: var(--warn); font-weight: 600; }
 code { font-size: 0.85em; }
 footer { text-align: center; margin-top: 24px; }
+
+a.chainlink { color: var(--muted); font-weight: 500; white-space: nowrap; }
+a.chainlink:hover { color: var(--text); }
+
+.steps { padding-left: 20px; margin: 12px 0 16px; }
+.steps > li { margin-bottom: 16px; }
+.steps > li.done strong::after { content: ' ✓'; color: var(--ok); }
+.rules { padding-left: 18px; margin: 6px 0; }
+.rules li { margin: 4px 0; }
+
+.field { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; background: var(--bg); }
+.field input { border: none; background: transparent; color: var(--text); font: inherit; font-size: 1.05rem; padding: 10px 0; width: 9em; outline: none; }
+.field.wide { display: flex; }
+.field.wide input { width: 100%; }
+
+.status-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.pill { font-size: 0.85rem; padding: 4px 10px; border-radius: 99px; border: 1px solid var(--line); white-space: nowrap; }
+.balance { font-size: 2rem; font-weight: 700; margin-top: 8px; }
+
+.meter { height: 10px; border-radius: 99px; background: var(--line); overflow: hidden; margin: 14px 0 6px; }
+.meter-fill { height: 100%; background: var(--accent); transition: width 0.3s; }
+
+.card.danger { border-color: color-mix(in srgb, var(--warn) 40%, var(--line)); }
+button.big { width: 100%; padding: 14px; font-size: 1.05rem; }
