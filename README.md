@@ -190,6 +190,13 @@ Times are Istanbul (UTC+3). In this run the payee was the owner's own MetaMask a
 
 Computed as `real XOR (0xdead << 64)`, the same construction as `_twin()` in `contracts/test/GuardVault.t.sol`; only 4 hex digits in the middle differ. Nobody holds a key for the fake address: never send funds to it. The vault rejects it only while the real address is trusted, so first add `0xD818…e5A9` in **Güvenlik → Kayıtlı kişiler** (or send to it once and execute after the delay), then paste the fake into **Gönder**: the page warns before sending and `send` reverts with `LookalikeAddress(0xD818…e5A9)`. The page has no button that generates lookalikes; this one is for the demo only.
 
+**MetaMask "Malicious site" warning (false positive).** MetaMask may show a site-level warning on `guardvault-delta.vercel.app` ("Malicious site", in Turkish "Kötü amaçlı site"). It is advisory and does not block anything: choose **"I understand the risk and want to proceed anyway"** ("Riski biliyor ve yine de ilerlemek istiyorum") to continue. What we checked on 4 Dec 2026:
+
+- The domain is **not** on MetaMask's phishing lists (neither the `eth-phishing-detect` config on GitHub nor MetaMask's hosted stale list), and `vercel.app` as a whole is not blocked. Phishing-list hits show the full-page "Deceptive site ahead" block instead, not this dialog.
+- This dialog comes from MetaMask's site scanning ("security alerts"), which MetaMask runs with partners including Blockaid. Which provider flagged the site is not shown. A plausible trigger is a brand-new domain on shared `vercel.app` hosting that asks users to deposit into a contract. That is a guess, not confirmed.
+- A false-positive report has been prepared for Blockaid (https://report.blockaid.io/mistake) and MetaMask support, pointing to this repository and the verified contracts.
+- The domain stays as it is: the guardian passkeys are bound to it (WebAuthn rpId), so moving to another domain would make every existing passkey unusable.
+
 ## 8. Architecture
 
 <!--
