@@ -180,6 +180,15 @@ TODO: Screenshots of the key screens.
 
 Times are Istanbul (UTC+3). In this run the payee was the owner's own MetaMask address `0x397344c8ddCBa681B66396161CD012eFA65F2893`.
 
+**Address-poisoning demo (rule 2).** Trusted contact and a lookalike with the same first 2 and last 2 bytes, different middle:
+
+| | Address |
+|---|---|
+| Trusted contact | `0xD8189966f3752c670fb565FdeFd7cD36Abd9e5A9` |
+| Lookalike (fake) | `0xD8189966F3752c670fB5BB50eFD7CD36Abd9e5a9` |
+
+Computed as `real XOR (0xdead << 64)`, the same construction as `_twin()` in `contracts/test/GuardVault.t.sol`; only 4 hex digits in the middle differ. Nobody holds a key for the fake address: never send funds to it. The vault rejects it only while the real address is trusted, so first add `0xD818…e5A9` in **Güvenlik → Kayıtlı kişiler** (or send to it once and execute after the delay), then paste the fake into **Gönder**: the page warns before sending and `send` reverts with `LookalikeAddress(0xD818…e5A9)`. The page has no button that generates lookalikes; this one is for the demo only.
+
 ## 8. Architecture
 
 <!--
