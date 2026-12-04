@@ -101,6 +101,10 @@ and the explorer for verified source. If your project deploys nothing, write
 | What happens | Network | Explorer link |
 |---|---|---|
 | User opens a vault from the live site: guardian passkey created on a second device, $0.50 daily limit, 120 s new-payee delay, 0.15 AVAX first deposit (`GuardVaultFactory.createVault`) | Avalanche Fuji (43113) | [0xf2fead25…aff67](https://testnet.snowtrace.io/tx/0xf2fead2556a7ab4d4b368e85045a63c2d57e608947c06e061238e4de8bdaff67) |
+| Rule 1: first send of 0.05 AVAX to a new payee is held: `send` emits `Queued` (id 0, reason `new-payee`, executable after 120 s) and no AVAX leaves the vault | Avalanche Fuji (43113) | [0x13342e4d…7df55](https://testnet.snowtrace.io/tx/0x13342e4d234325e71461ae94a104e777015ad22859144c2c0a015e1ba317df55) |
+| After the delay the owner presses "Şimdi gönder": `execute(0)` pays 0.05 AVAX ($0.299), the payee becomes trusted (`PayeeTrusted`, `Sent`) | Avalanche Fuji (43113) | [0xe361d456…bf7c](https://testnet.snowtrace.io/tx/0xe361d456d0414c81f1ae5ca9c4554146a6eee701809a1a5e0cec94868b6fbf7c) |
+| Rule 3: a second 0.05 AVAX to the now-trusted payee would bring today's total to ~$0.60, over the $0.50 limit: `send` emits `Queued` (id 1, reason `over-daily-limit`, `needsGuardian: true`) | Avalanche Fuji (43113) | [0x6de06ccb…5bae](https://testnet.snowtrace.io/tx/0x6de06ccb01a9bddfa9466c6ffe39bece29fac0ec3fd844fb2e673db630085bae) |
+| Guardian approval: the passkey on the second device signs the vault's challenge, `guardianApprove(1, auth)` is verified on chain through the secp256r1 precompile and pays 0.05 AVAX (`GuardianApproved`, `Sent`) | Avalanche Fuji (43113) | [0x4ee84305…3e6c](https://testnet.snowtrace.io/tx/0x4ee843058b0b6c33ba4e20e877d83beb999c36e19fc6da20d8491f8e2ee63e6c) |
 
 ### 3.3 Own Avalanche L1
 
@@ -155,6 +159,15 @@ TODO: Screenshots of the key screens.
 <!-- ![Main screen](docs/assets/screenshot-1.png) -->
 
 **How to try it:** TODO: "do X - see Y" steps a judge can finish in under two minutes, plus any test wallet, faucet link or sample input they need. Never put real secrets or private keys here.
+
+**Recorded demo run (Fuji, 4 Dec 2026, from the live site).** Vault `0xF0be1aA943B16201fc9FfE0972363EfEBEa2911d`; every transaction is listed with its events in [section 3.2](#32-transactions-the-demo-shows).
+
+1. 19:39 — new payee, 0.05 AVAX → held for 120 s (`Queued`, `new-payee`): [0x13342e4d…](https://testnet.snowtrace.io/tx/0x13342e4d234325e71461ae94a104e777015ad22859144c2c0a015e1ba317df55)
+2. 19:41 — delay over, "Şimdi gönder" → paid, payee now trusted: [0xe361d456…](https://testnet.snowtrace.io/tx/0xe361d456d0414c81f1ae5ca9c4554146a6eee701809a1a5e0cec94868b6fbf7c)
+3. 19:44 — 0.05 AVAX more, over the $0.50 daily limit → held for the guardian (`Queued`, `over-daily-limit`): [0x6de06ccb…](https://testnet.snowtrace.io/tx/0x6de06ccb01a9bddfa9466c6ffe39bece29fac0ec3fd844fb2e673db630085bae)
+4. 19:45 — passkey approval from the second device → paid: [0x4ee84305…](https://testnet.snowtrace.io/tx/0x4ee843058b0b6c33ba4e20e877d83beb999c36e19fc6da20d8491f8e2ee63e6c)
+
+Times are Istanbul (UTC+3). In this run the payee was the owner's own MetaMask address `0x397344c8ddCBa681B66396161CD012eFA65F2893`.
 
 ## 8. Architecture
 

@@ -47,6 +47,26 @@
       "what": "User opens a vault from the live site (passkey guardian, $0.50 daily limit, 120 s new-payee delay, 0.15 AVAX deposit)",
       "chainId": 43113,
       "txHash": "0xf2fead2556a7ab4d4b368e85045a63c2d57e608947c06e061238e4de8bdaff67"
+    },
+    {
+      "what": "Rule 1: first send of 0.05 AVAX to a new payee is held for 120 s (Queued, reason new-payee)",
+      "chainId": 43113,
+      "txHash": "0x13342e4d234325e71461ae94a104e777015ad22859144c2c0a015e1ba317df55"
+    },
+    {
+      "what": "After the delay the owner executes the transfer; 0.05 AVAX paid and the payee becomes trusted (PayeeTrusted, Sent)",
+      "chainId": 43113,
+      "txHash": "0xe361d456d0414c81f1ae5ca9c4554146a6eee701809a1a5e0cec94868b6fbf7c"
+    },
+    {
+      "what": "Rule 3: second 0.05 AVAX exceeds the $0.50 daily limit and is held for the guardian (Queued, over-daily-limit, needsGuardian)",
+      "chainId": 43113,
+      "txHash": "0x6de06ccb01a9bddfa9466c6ffe39bece29fac0ec3fd844fb2e673db630085bae"
+    },
+    {
+      "what": "Guardian passkey approves on chain via the secp256r1 precompile; 0.05 AVAX paid (GuardianApproved, Sent)",
+      "chainId": 43113,
+      "txHash": "0x4ee843058b0b6c33ba4e20e877d83beb999c36e19fc6da20d8491f8e2ee63e6c"
     }
   ],
   "mocked": [],
