@@ -67,6 +67,16 @@
       "what": "Guardian passkey approves on chain via the secp256r1 precompile; 0.05 AVAX paid (GuardianApproved, Sent)",
       "chainId": 43113,
       "txHash": "0x4ee843058b0b6c33ba4e20e877d83beb999c36e19fc6da20d8491f8e2ee63e6c"
+    },
+    {
+      "what": "Walletless emergency freeze: passkey signs FREEZE, relayer sends guardianFreeze and pays gas (Frozen)",
+      "chainId": 43113,
+      "txHash": "0xc15972ca6d812df95206b876819197fb2b021e599a00427cc5ee3179c5579af2"
+    },
+    {
+      "what": "Guardian-only unfreeze: passkey signs UNFREEZE, relayer sends guardianUnfreeze and pays gas (Unfrozen)",
+      "chainId": 43113,
+      "txHash": "0x2fe31752e2222ea007f4c41168c2065af4a742daa582a751f1e2ca610f760d7a"
     }
   ],
   "mocked": [],

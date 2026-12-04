@@ -117,6 +117,8 @@ and the explorer for verified source. If your project deploys nothing, write
 | After the delay the owner presses "Şimdi gönder": `execute(0)` pays 0.05 AVAX ($0.299), the payee becomes trusted (`PayeeTrusted`, `Sent`) | Avalanche Fuji (43113) | [0xe361d456…bf7c](https://testnet.snowtrace.io/tx/0xe361d456d0414c81f1ae5ca9c4554146a6eee701809a1a5e0cec94868b6fbf7c) |
 | Rule 3: a second 0.05 AVAX to the now-trusted payee would bring today's total to ~$0.60, over the $0.50 limit: `send` emits `Queued` (id 1, reason `over-daily-limit`, `needsGuardian: true`) | Avalanche Fuji (43113) | [0x6de06ccb…5bae](https://testnet.snowtrace.io/tx/0x6de06ccb01a9bddfa9466c6ffe39bece29fac0ec3fd844fb2e673db630085bae) |
 | Guardian approval: the passkey on the second device signs the vault's challenge, `guardianApprove(1, auth)` is verified on chain through the secp256r1 precompile and pays 0.05 AVAX (`GuardianApproved`, `Sent`) | Avalanche Fuji (43113) | [0x4ee84305…3e6c](https://testnet.snowtrace.io/tx/0x4ee843058b0b6c33ba4e20e877d83beb999c36e19fc6da20d8491f8e2ee63e6c) |
+| Rule 4, stolen-wallet scenario, no wallet involved: on the "Acil durum" tab the passkey signs `FREEZE` and the relayer (`0x520AC0F0bBd8959320239c63C2e95d4C09c8b344`) sends `guardianFreeze(auth)`, which the vault verifies on chain (`Frozen(true)`; 54,690 gas, paid by the relayer) | Avalanche Fuji (43113) | [0xc15972ca…9af2](https://testnet.snowtrace.io/tx/0xc15972ca6d812df95206b876819197fb2b021e599a00427cc5ee3179c5579af2) |
+| Only the guardian can unfreeze: the passkey signs `UNFREEZE` and the relayer sends `guardianUnfreeze(auth)` (`Unfrozen`; 57,206 gas, paid by the relayer) | Avalanche Fuji (43113) | [0x2fe31752…0d7a](https://testnet.snowtrace.io/tx/0x2fe31752e2222ea007f4c41168c2065af4a742daa582a751f1e2ca610f760d7a) |
 
 ### 3.3 Own Avalanche L1
 
@@ -178,8 +180,10 @@ TODO: Screenshots of the key screens.
 2. 19:41 — delay over, "Şimdi gönder" → paid, payee now trusted: [0xe361d456…](https://testnet.snowtrace.io/tx/0xe361d456d0414c81f1ae5ca9c4554146a6eee701809a1a5e0cec94868b6fbf7c)
 3. 19:44 — 0.05 AVAX more, over the $0.50 daily limit → held for the guardian (`Queued`, `over-daily-limit`): [0x6de06ccb…](https://testnet.snowtrace.io/tx/0x6de06ccb01a9bddfa9466c6ffe39bece29fac0ec3fd844fb2e673db630085bae)
 4. 19:45 — passkey approval from the second device → paid: [0x4ee84305…](https://testnet.snowtrace.io/tx/0x4ee843058b0b6c33ba4e20e877d83beb999c36e19fc6da20d8491f8e2ee63e6c)
+5. 20:25 — "Acil durum" tab, no wallet connected: passkey only, relayer pays the gas → vault frozen (`guardianFreeze`): [0xc15972ca…](https://testnet.snowtrace.io/tx/0xc15972ca6d812df95206b876819197fb2b021e599a00427cc5ee3179c5579af2)
+6. 20:26 — Güvenlik tab: passkey only, relayer pays the gas → vault open again (`guardianUnfreeze`): [0x2fe31752…](https://testnet.snowtrace.io/tx/0x2fe31752e2222ea007f4c41168c2065af4a742daa582a751f1e2ca610f760d7a)
 
-Times are Istanbul (UTC+3). In this run the payee was the owner's own MetaMask address `0x397344c8ddCBa681B66396161CD012eFA65F2893`.
+Times are Istanbul (UTC+3). In this run the payee was the owner's own MetaMask address `0x397344c8ddCBa681B66396161CD012eFA65F2893`. Steps 5 and 6 were sent by the relayer `0x520AC0F0bBd8959320239c63C2e95d4C09c8b344`; the vault checked the passkey signature itself.
 
 **Address-poisoning demo (rule 2).** Trusted contact and a lookalike with the same first 2 and last 2 bytes, different middle:
 
