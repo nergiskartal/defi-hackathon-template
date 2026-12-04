@@ -94,7 +94,7 @@ and the explorer for verified source. If your project deploys nothing, write
 | Network | Contract / purpose | Address | Explorer link | Verified source |
 |---|---|---|---|---|
 | Avalanche Fuji (43113) | `GuardVaultFactory`: deploys one `GuardVault` per user and tracks them; holds the Chainlink AVAX/USD feed (`0x5498BB86BC934c8D34FDA08E81D444153d0D06aD`) and max price age (86400 s) every vault uses | `0xF8b10481BC9Ef97D252cBe5f0835258b27DAA96E` | [Snowtrace](https://testnet.snowtrace.io/address/0xF8b10481BC9Ef97D252cBe5f0835258b27DAA96E) · [deploy tx](https://testnet.snowtrace.io/tx/0x84e635d414bcaab0b0d208cd62e13e9bed8ce0c4b54056cf8eb29ef3ff3a863b) | Yes |
-| Avalanche Fuji (43113) | `GuardVault` (demo vault): created by the factory from the live site; owner `0x397344c8ddCBa681B66396161CD012eFA65F2893`, guardian is a passkey | `0xF0be1aA943B16201fc9FfE0972363EfEBEa2911d` | [Snowtrace](https://testnet.snowtrace.io/address/0xF0be1aA943B16201fc9FfE0972363EfEBEa2911d) · [created in](https://testnet.snowtrace.io/tx/0xf2fead2556a7ab4d4b368e85045a63c2d57e608947c06e061238e4de8bdaff67) (factory call, so the tx's `to` is the factory) | Submitted; not yet shown by the explorer |
+| Avalanche Fuji (43113) | `GuardVault` (demo vault): created by the factory from the live site; owner `0x397344c8ddCBa681B66396161CD012eFA65F2893`, guardian is a passkey | `0xF0be1aA943B16201fc9FfE0972363EfEBEa2911d` | [Snowtrace](https://testnet.snowtrace.io/address/0xF0be1aA943B16201fc9FfE0972363EfEBEa2911d) · [created in](https://testnet.snowtrace.io/tx/0xf2fead2556a7ab4d4b368e85045a63c2d57e608947c06e061238e4de8bdaff67) (factory call, so the tx's `to` is the factory) | Yes |
 
 ### 3.2 Transactions the demo shows
 

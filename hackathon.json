@@ -39,7 +39,7 @@
       "chainId": 43113,
       "address": "0xF0be1aA943B16201fc9FfE0972363EfEBEa2911d",
       "deployTx": "0xf2fead2556a7ab4d4b368e85045a63c2d57e608947c06e061238e4de8bdaff67",
-      "verified": false
+      "verified": true
     }
   ],
   "demoTransactions": [
