@@ -79,6 +79,17 @@ list them if you used them.
 
 **Bonus tasks attempted:** TODO: "L1 bonus" (details in section 3.3), or "None".
 
+**Measured: guardian passkey check with and without Avalanche's secp256r1 precompile.** GuardVault verifies the guardian's WebAuthn signature with OpenZeppelin `WebAuthn` → `P256.verify`, which uses the P-256 precompile at `0x…0100` when the chain has it (Avalanche C-Chain, ACP-204) and otherwise falls back to verifying in Solidity.
+
+| | Gas | How it was measured |
+|---|---|---|
+| `guardianApprove` on Fuji, live demo (precompile) | **128,126** total, **101,838** execution | [tx 0x4ee84305…](https://testnet.snowtrace.io/tx/0x4ee843058b0b6c33ba4e20e877d83beb999c36e19fc6da20d8491f8e2ee63e6c) receipt; execution = total − 21,000 − 5,288 calldata |
+| `guardianApprove` in the Foundry tests (no precompile in the local EVM → Solidity fallback) | **359,622** execution | `forge test --mt test_OverDailyLimit_NeedsGuardian --gas-report` |
+| P-256 verification alone, Avalanche precompile on Fuji | ~**7,250** | `eth_estimateGas` of a valid 160-byte call to `0x…0100`, minus 21,000 and calldata |
+| P-256 verification alone, OpenZeppelin `P256.verifySolidity` | ~**240,800** | `gasleft()` around the call in a local Foundry test |
+
+On Fuji the same approval costs about 3.5× less execution gas (~258k less), almost all of it the signature check (~33× cheaper with the precompile). Other guardian actions in the tests (unfreeze ~309k, add payee ~379k, freeze ~299k) carry the same ~234k saving on Avalanche. The test and Fuji numbers are not from identical storage states (cold vs. warm slots differ), so compare the P-256 rows for the precompile's effect.
+
 ## 3. Onchain deployments
 
 <!--
