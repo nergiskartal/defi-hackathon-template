@@ -1,42 +1,39 @@
 import { useState } from 'react'
 import { isAddress, type Address } from 'viem'
-import { usePublicClient, useReadContract, useWriteContract } from 'wagmi'
+import { usePublicClient, useReadContract } from 'wagmi'
 import { guardVaultAbi } from './abi'
 import { addressUrl } from './config'
 import { shortAddress } from './format'
-import { action, guardianSign } from './guardian'
+import { action } from './guardian'
 import { TxStatus, useTx } from './tx'
 import { useVaultStatus } from './useVault'
+import { GUARDIAN_NOTE, guardianRelay } from './relay'
 
-const GUARDIAN_NOTE = 'Önce güvenlik anahtarın (parmak izi / yüz / telefon), sonra cüzdanın onay isteyecek…'
-
-/** "Güvenlik": unfreeze and trusted contacts, both signed by the guardian passkey. */
+/** "Güvenlik": unfreeze and trusted contacts, both signed by the guardian passkey and sent by the relayer. */
 export function Security({ vault }: { vault: Address }) {
   const client = usePublicClient()
   const s = useVaultStatus(vault)
-  const { mutateAsync: write } = useWriteContract()
   const payees = useReadContract({ address: vault, abi: guardVaultAbi, functionName: 'payees', query: { refetchInterval: 8_000 } })
   const unfreezeTx = useTx()
   const addTx = useTx()
   const [payee, setPayee] = useState('')
   const [label, setLabel] = useState('')
-  const c = { address: vault, abi: guardVaultAbi } as const
 
   async function unfreeze() {
-    const ok = await unfreezeTx.run(async () => {
-      const auth = await guardianSign(client!, vault, action.unfreeze())
-      return write({ ...c, functionName: 'guardianUnfreeze', args: [auth] })
-    }, GUARDIAN_NOTE)
+    const ok = await unfreezeTx.run(
+      () => guardianRelay(client!, vault, action.unfreeze(), { functionName: 'guardianUnfreeze' }),
+      GUARDIAN_NOTE,
+    )
     if (ok) s.refetch()
   }
 
   async function addPayee() {
     if (!isAddress(payee.trim())) return
     const addr = payee.trim() as Address
-    const ok = await addTx.run(async () => {
-      const auth = await guardianSign(client!, vault, action.addPayee(addr))
-      return write({ ...c, functionName: 'guardianAddPayee', args: [addr, label.trim(), auth] })
-    }, GUARDIAN_NOTE)
+    const ok = await addTx.run(
+      () => guardianRelay(client!, vault, action.addPayee(addr), { functionName: 'guardianAddPayee', payee: addr, label: label.trim() }),
+      GUARDIAN_NOTE,
+    )
     if (ok) {
       setPayee('')
       setLabel('')

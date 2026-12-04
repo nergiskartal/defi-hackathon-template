@@ -94,3 +94,4 @@ button.secondary { background: transparent; color: var(--text); border-color: va
 .list > li.pending { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
 .list.compact li { padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 0.92rem; }
 .pending-head { margin-bottom: 4px; }
+button.danger { background: var(--warn); border-color: var(--warn); color: #fff; }

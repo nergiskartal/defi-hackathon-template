@@ -10,7 +10,7 @@ import { usePublicClient } from 'wagmi'
 import { txUrl } from './config'
 
 /** Plain-Turkish messages for GuardVault's custom errors. */
-const ERROR_TEXT: Record<string, string> = {
+export const ERROR_TEXT: Record<string, string> = {
   NotOwner: 'Bu kasa bu cüzdana ait değil.',
   IsFrozen: 'Kasa donduruldu. Açmak için güvenlik anahtarın gerekiyor.',
   InvalidParams: 'Bilgilerde bir eksik var, kontrol et.',

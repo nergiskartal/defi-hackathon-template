@@ -17,6 +17,7 @@ export function useMyVault() {
     query: { enabled: !!address },
   })
   const list = (vaults.data ?? []) as readonly Address[]
+  if (list.length) rememberLastVault(list[list.length - 1])
   return {
     owner: address,
     vault: list.length ? list[list.length - 1] : undefined,
@@ -98,5 +99,24 @@ export function loadPendingGuardian(): GuardianKey | null {
     return raw ? (JSON.parse(raw) as GuardianKey) : null
   } catch {
     return null
+  }
+}
+
+/** The last vault seen in this browser, so the walletless emergency freeze knows where to go. */
+const lastVaultKey = 'guardvault.lastVault'
+
+export function rememberLastVault(vault: string) {
+  try {
+    localStorage.setItem(lastVaultKey, vault)
+  } catch {
+    /* ignore */
+  }
+}
+
+export function lastVault(): string {
+  try {
+    return localStorage.getItem(lastVaultKey) ?? ''
+  } catch {
+    return ''
   }
 }

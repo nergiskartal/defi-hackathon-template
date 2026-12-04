@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import type { Address } from 'viem'
 import { usePublicClient, useReadContracts, useWriteContract } from 'wagmi'
+import { GUARDIAN_NOTE, guardianRelay } from './relay'
 import { guardVaultAbi } from './abi'
 import { avax, shortAddress } from './format'
-import { action, guardianSign } from './guardian'
+import { action } from './guardian'
 import { TxStatus, useTx } from './tx'
 import { useVaultStatus } from './useVault'
 
@@ -53,10 +54,10 @@ function PendingItem({ vault, id, t, now, onChange }: { vault: Address; id: bigi
     if (await tx.run(() => write({ ...c, functionName: 'cancel', args: [id] }))) onChange()
   }
   const approve = async () => {
-    const ok = await tx.run(async () => {
-      const auth = await guardianSign(client!, vault, action.approve(id))
-      return write({ ...c, functionName: 'guardianApprove', args: [id, auth] })
-    }, 'Önce güvenlik anahtarın (parmak izi / yüz / telefon), sonra cüzdanın onay isteyecek…')
+    const ok = await tx.run(
+      () => guardianRelay(client!, vault, action.approve(id), { functionName: 'guardianApprove', id }),
+      GUARDIAN_NOTE,
+    )
     if (ok) onChange()
   }
 

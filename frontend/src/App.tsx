@@ -8,15 +8,17 @@ import { chain } from './config'
 import { PasskeyTest } from './PasskeyTest'
 import { CreateVault } from './CreateVault'
 import { Dashboard } from './Dashboard'
+import { Emergency } from './Emergency'
 import { useMyVault } from './useVault'
 
-type Tab = 'kasam' | 'gonder' | 'bekleyen' | 'guvenlik' | 'test'
+type Tab = 'kasam' | 'gonder' | 'bekleyen' | 'guvenlik' | 'acil' | 'test'
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'kasam', label: 'Kasam' },
   { id: 'gonder', label: 'Gönder' },
   { id: 'bekleyen', label: 'Bekleyenler' },
   { id: 'guvenlik', label: 'Güvenlik' },
+  { id: 'acil', label: 'Acil durum' },
   { id: 'test', label: 'Anahtar testi' },
 ]
 
@@ -98,6 +100,8 @@ export function App() {
       <main>
         {tab === 'test' ? (
           <PasskeyTest />
+        ) : tab === 'acil' ? (
+          <Emergency />
         ) : (
           <VaultGate>
             {(vault) =>

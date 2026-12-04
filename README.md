@@ -106,6 +106,7 @@ and the explorer for verified source. If your project deploys nothing, write
 |---|---|---|---|---|
 | Avalanche Fuji (43113) | `GuardVaultFactory`: deploys one `GuardVault` per user and tracks them; holds the Chainlink AVAX/USD feed (`0x5498BB86BC934c8D34FDA08E81D444153d0D06aD`) and max price age (86400 s) every vault uses | `0xF8b10481BC9Ef97D252cBe5f0835258b27DAA96E` | [Snowtrace](https://testnet.snowtrace.io/address/0xF8b10481BC9Ef97D252cBe5f0835258b27DAA96E) · [deploy tx](https://testnet.snowtrace.io/tx/0x84e635d414bcaab0b0d208cd62e13e9bed8ce0c4b54056cf8eb29ef3ff3a863b) | Yes |
 | Avalanche Fuji (43113) | `GuardVault` (demo vault): created by the factory from the live site; owner `0x397344c8ddCBa681B66396161CD012eFA65F2893`, guardian is a passkey | `0xF0be1aA943B16201fc9FfE0972363EfEBEa2911d` | [Snowtrace](https://testnet.snowtrace.io/address/0xF0be1aA943B16201fc9FfE0972363EfEBEa2911d) · [created in](https://testnet.snowtrace.io/tx/0xf2fead2556a7ab4d4b368e85045a63c2d57e608947c06e061238e4de8bdaff67) (factory call, so the tx's `to` is the factory) | Yes |
+| Avalanche Fuji (43113) | Relayer wallet (an EOA, not a contract): pays the gas for guardian actions sent through `/api/relay`; its key exists only as a Vercel secret | `0x520AC0F0bBd8959320239c63C2e95d4C09c8b344` | [Snowtrace](https://testnet.snowtrace.io/address/0x520AC0F0bBd8959320239c63C2e95d4C09c8b344) | N/A (EOA) |
 
 ### 3.2 Transactions the demo shows
 
@@ -216,6 +217,21 @@ flowchart LR
 
 **Design decisions:** TODO: the two or three choices that shaped the system and why you made them.
 
+**Relayer: a real infrastructure component (`frontend/api/relay.ts`)**
+
+Guardian actions are signed by a passkey, which has no AVAX to pay gas. The relayer is a Vercel Function at `POST /api/relay` that pays that gas, so the guardian can act **without any wallet**. The main case is the stolen-wallet scenario: on the "Acil durum" tab the user enters the vault (or their wallet) address, signs `FREEZE` with the passkey, and the relayer sends `guardianFreeze`. Approve, unfreeze and add-payee in the app go through it too.
+
+For each request it does, and stops at the first failure:
+
+1. **Allow-list.** The calldata must decode as one of `guardianFreeze`, `guardianUnfreeze`, `guardianApprove`, `guardianCancel`, `guardianAddPayee`. Everything else is refused (`guardianSetLimits` and `guardianRotate` are deliberately not relayed).
+2. **Only our vaults.** The target must be a vault our factory created: `factory.vaultsOf(vault.owner())` must contain it. Only the factory writes that list, so a look-alike contract cannot pass.
+3. **Simulate first.** The call is simulated from the relayer address. If it would revert (wrong passkey, replayed signature, frozen vault, …) the relayer returns the vault's error name and sends nothing, so failed calls cost no gas.
+4. **Send.** Gas is estimated, capped at 600,000, and the transaction is signed with the relayer key and sent. The response is the transaction hash; the app waits for the receipt and shows "Zincirde gör ↗".
+
+**What the relayer cannot do.** It holds no authority over any vault. The vault checks the passkey signature itself on chain (secp256r1 precompile), and the challenge binds vault, chain, nonce and the exact action, so the relayer cannot forge a guardian action, change one (other arguments break the signature), or replay one (the nonce moves on). It cannot call `send`, `execute`, `cancel` or `freeze`, which are owner-only. **The only thing it can do is refuse to forward**, or be offline. Then the owner's wallet can still call the same guardian functions directly and pay the gas itself; the relayer is a convenience for gas, not a trust assumption for funds.
+
+**Key handling.** The relayer key was generated for this purpose only and was written straight into Vercel as a Sensitive environment variable (`RELAYER_PRIVATE_KEY`). It is not in the repo, not in any `.env` file and was never printed. The wallet holds only a small amount of Fuji test AVAX for gas.
+
 ### 8.1 Security and risks
 
 <!--
@@ -234,6 +250,8 @@ valid answer; an empty row is not.
 | Front-running / MEV | TODO | TODO | TODO |
 | First-depositor / share inflation (vaults) | TODO | TODO | TODO |
 | Guardian WebAuthn signature: rpId / origin not checked on chain | Yes, accepted for the hackathon. OpenZeppelin `WebAuthn.verify` deliberately skips the `rpIdHash` in `authenticatorData` and the `origin` in `clientDataJSON`; GuardVault adds no such check. **Impact:** the contract accepts any valid signature from the guardian key over the right challenge, whichever site or client asked for it. Browsers and authenticators only let `guardvault-delta.vercel.app` (and its own subdomains) use the passkey, so a phishing site on another domain cannot get a signature. The remaining risk is a compromised frontend on the real domain (Vercel account takeover, malicious npm dependency, XSS) or a malicious extension/native client: the passkey prompt does not show which action is being signed, so the user could approve, for example, `ADD_PAYEE`, `SET_LIMITS` or `ROTATE` without seeing it. Moving funds still needs the owner's wallet for `send`. | **In place:** the challenge binds vault address, chain ID, the guardian nonce and the exact action and arguments (`challengeFor`), so a signature works once, for one action, on one vault (no replay, no reuse for another action); user verification (biometric/PIN) is required. **Next:** (1) store the expected `rpIdHash` (`sha256("guardvault-delta.vercel.app")`) per vault and check it and the `origin` prefix in `_checkGuardian` (one sha256 and a compare; a contract change, not made yet); (2) add an expiry to the challenge, as OpenZeppelin recommends; (3) time-lock `guardianRotate` and `guardianSetLimits`; (4) custom domain, Vercel 2FA, pinned dependencies and a strict CSP for the frontend. | Binding covered by `test_RevertWhen_SignatureReplayed`, `test_RevertWhen_SignatureForOtherAction`, `test_RevertWhen_WrongPasskeySigns`, `test_RevertWhen_UserNotVerified`. No test for rpId/origin, because the contract does not check them. |
+
+| Relayer abuse (draining its gas money, relaying for other contracts) | Yes | Only five guardian functions, only on vaults from our factory, and only calls that pass simulation are sent, so every relayed transaction carries a valid passkey signature for that vault. The remaining abuse is a vault owner spending the relayer's gas on their own valid guardian actions (e.g. freeze/unfreeze in a loop). The wallet holds a small amount of test AVAX, gas per call is capped at 600k, and when it runs out the app shows the error and the owner's wallet can still call the vault directly. **Next:** per-vault rate limit and a balance alert. | Reject paths checked against Fuji with a throwaway key: disallowed function → 400, non-GuardVault address → 403, fake passkey signature → 422 `BadGuardianSignature`, nothing sent. |
 
 **Static analysis:** TODO: e.g. `slither .` results, or "Not run".
 
@@ -283,6 +301,7 @@ cd contracts && forge install foundry-rs/forge-std OpenZeppelin/openzeppelin-con
 | `FUJI_RPC_URL` | Yes | Fuji RPC endpoint |
 | `PRIVATE_KEY` | Only to deploy | Fuji-only deployer key |
 | `PRICE_FEED` | Only to deploy | Chainlink AVAX/USD feed passed to `GuardVaultFactory` (Fuji: `0x5498BB86BC934c8D34FDA08E81D444153d0D06aD`) |
+| `RELAYER_PRIVATE_KEY` | Only for the relayer, and only in Vercel | Key of the wallet that pays gas for guardian actions (`/api/relay`). Set it as a Sensitive variable in the Vercel project, never in a file |
 | `MAX_PRICE_AGE` | No | Seconds after which the price counts as stale and every send needs the guardian (default 86400) |
 
 **Tests:** `cd contracts && forge test` runs 25 tests (24 unit, 1 fuzz) in `contracts/test/GuardVault.t.sol`: new-payee delay and cancel, address-poisoning lookalikes, USD daily limit with guardian approval, stale/broken price feed fail-safe, passkey signature checks (wrong key, replay, wrong action, no user verification), freeze/unfreeze, guardian key rotation, and failed payouts.
