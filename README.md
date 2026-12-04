@@ -194,7 +194,7 @@ Computed as `real XOR (0xdead << 64)`, the same construction as `_twin()` in `co
 
 - The domain is **not** on MetaMask's phishing lists (neither the `eth-phishing-detect` config on GitHub nor MetaMask's hosted stale list), and `vercel.app` as a whole is not blocked. Phishing-list hits show the full-page "Deceptive site ahead" block instead, not this dialog.
 - This dialog comes from MetaMask's site scanning ("security alerts"), which MetaMask runs with partners including Blockaid. Which provider flagged the site is not shown. A plausible trigger is a brand-new domain on shared `vercel.app` hosting that asks users to deposit into a contract. That is a guess, not confirmed.
-- A false-positive report has been prepared for Blockaid (https://report.blockaid.io/mistake) and MetaMask support, pointing to this repository and the verified contracts.
+- A false-positive report was submitted to Blockaid (https://report.blockaid.io/mistake) on 4 Dec 2026 at 20:23 (Istanbul), pointing to this repository and the verified contracts. Blockaid's review is pending. A MetaMask support request (same text) is the other route.
 - The domain stays as it is: the guardian passkeys are bound to it (WebAuthn rpId), so moving to another domain would make every existing passkey unusable.
 
 ## 8. Architecture
