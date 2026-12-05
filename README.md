@@ -16,7 +16,7 @@
 | **Event** | DeFi Hackathon · 4Vision × Team1 Türkiye · 2–5 Dec 2026 · Arkhaus İstanbul |
 | **Challenge / track** | DeFi Infrastructure & Risk (main), Payments & Stablecoins |
 | **Short description** | Crypto users lose money to scams that a bank would stop: payments to a brand-new payee, poisoned lookalike addresses, sudden large withdrawals from a stolen wallet. GuardVault is a non-custodial vault on Avalanche that enforces those rules in the contract itself: the first payment to a new payee waits and can be cancelled, lookalike addresses are rejected, spending over a USD daily limit (Chainlink AVAX/USD) needs the guardian, and the vault can be frozen. The guardian is a passkey (Face ID / fingerprint) on a second device, verified on chain with Avalanche's secp256r1 precompile, so no second wallet or seed phrase is needed. |
-| **Repository** | https://github.com/nergiskartal/defi-hackathon-template |
+| **Repository** | https://github.com/nergiskartal/defi-hackathon-template-2 |
 | **Live demo** | https://guardvault-delta.vercel.app |
 | **Demo video** | https://youtu.be/5c2Uc3kvQFk (2:03) |
 | **Pitch deck** | N/A (the README and the demo video cover the pitch) |
@@ -110,7 +110,8 @@ An idea you had earlier is fine. Open-source libraries, frameworks and
 starter kits are fine; list them. AI use is unlimited; say how you used it.
 -->
 
-- **First commit of the project:** 3 Dec 2026, 15:28 Istanbul (UTC+3), [`d9cbe7a`](https://github.com/nergiskartal/defi-hackathon-template/commit/d9cbe7a), after kickoff on 2 Dec 19:00. The commits before it are the event template.
+- **First commit of the project:** 3 Dec 2026, 15:28 Istanbul (UTC+3), [`d9cbe7a`](https://github.com/nergiskartal/defi-hackathon-template-2/commit/d9cbe7a), after kickoff on 2 Dec 19:00. The commits before it are the event template.
+- **Why this repository is not in the template's fork network:** it started as a fork of [Zireaelst/defi-hackathon-template](https://github.com/Zireaelst/defi-hackathon-template). When the organizers first asked for private repositories, we detached it from the fork network (a fork cannot be made private), as instructed. The organizers confirmed that judging continues for repositories that are not forks as long as they follow the template. The template history is kept: the first three commits (`f5b3a72`, `92cb3ba`, `f62add6`) are the template's own commits with the same hashes, and the project starts at `d9cbe7a`.
 - **Open-source libraries / starter kits:** [OpenZeppelin Contracts v5.5.0](https://github.com/OpenZeppelin/openzeppelin-contracts) (`ReentrancyGuard`, `WebAuthn`/`P256`, `Base64`), [forge-std](https://github.com/foundry-rs/forge-std), [Foundry](https://github.com/foundry-rs/foundry).
 - **How you used AI:** The contract (`contracts/src/GuardVault.sol`) and its tests (`contracts/test/GuardVault.t.sol`) were written with Claude (Opus) on claude.ai on 3 Dec 2026, 10:40–10:56 Istanbul, after kickoff; not published or taken from another project before. Setup, deployment and frontend were done with Claude Code, using the Avalanche MCP server for docs and onchain lookups.
 
@@ -304,8 +305,8 @@ this repo. Name the services someone needs an account for; they bring their own.
 **Prerequisites:** [Foundry](https://getfoundry.sh) 1.10+ (installs solc 0.8.28 on first build), and a wallet with Fuji test AVAX from https://build.avax.network/console/primary-network/faucet.
 
 ```bash
-git clone https://github.com/nergiskartal/defi-hackathon-template.git
-cd defi-hackathon-template
+git clone https://github.com/nergiskartal/defi-hackathon-template-2.git
+cd defi-hackathon-template-2
 cp .env.example .env   # then add your own keys
 cd contracts && forge install foundry-rs/forge-std OpenZeppelin/openzeppelin-contracts@v5.5.0 --no-git && forge test
 ```
