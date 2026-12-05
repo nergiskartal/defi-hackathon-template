@@ -163,7 +163,7 @@ The [demo video](https://youtu.be/5c2Uc3kvQFk) (2:03) shows every screen: openin
 4. Send more than ~$0.50 → it waits for the security key; **Güvenlik anahtarıyla onayla** in **Bekleyenler**.
 5. **Acil durum:** with no wallet connected, enter your vault address and press **Kasayı dondur (cüzdansız)**; only the passkey is asked. Unfreeze in **Güvenlik**.
 
-MetaMask may show a "Malicious site" warning on this new domain; see the note below. Everything runs on testnet; no real funds.
+Everything runs on testnet; no real funds. (MetaMask showed a false-positive "Malicious site" warning on this domain until 5 Dec; see the note below.)
 
 **Recorded demo run (Fuji, 4 Dec 2026, from the live site).** Vault `0xF0be1aA943B16201fc9FfE0972363EfEBEa2911d`; every transaction is listed with its events in [section 3.2](#32-transactions-the-demo-shows).
 
@@ -185,11 +185,11 @@ Times are Istanbul (UTC+3). In this run the payee was the owner's own MetaMask a
 
 Computed as `real XOR (0xdead << 64)`, the same construction as `_twin()` in `contracts/test/GuardVault.t.sol`; only 4 hex digits in the middle differ. Nobody holds a key for the fake address: never send funds to it. The vault rejects it only while the real address is trusted, so first add `0xD818…e5A9` in **Güvenlik → Kayıtlı kişiler** (or send to it once and execute after the delay), then paste the fake into **Gönder**: the page warns before sending and `send` reverts with `LookalikeAddress(0xD818…e5A9)`. The page has no button that generates lookalikes; this one is for the demo only.
 
-**MetaMask "Malicious site" warning (false positive).** MetaMask may show a site-level warning on `guardvault-delta.vercel.app` ("Malicious site", in Turkish "Kötü amaçlı site"). It is advisory and does not block anything: choose **"I understand the risk and want to proceed anyway"** ("Riski biliyor ve yine de ilerlemek istiyorum") to continue. What we checked on 4 Dec 2026:
+**MetaMask "Malicious site" warning (false positive, no longer shown).** On 4 Dec 2026 MetaMask showed a site-level warning on `guardvault-delta.vercel.app` ("Malicious site", in Turkish "Kötü amaçlı site"). It was advisory and did not block anything: "I understand the risk and want to proceed anyway" ("Riski biliyor ve yine de ilerlemek istiyorum") let users continue. **As of 5 Dec 2026, 12:37 Istanbul, MetaMask no longer shows the warning.** What we found and did:
 
 - The domain is **not** on MetaMask's phishing lists (neither the `eth-phishing-detect` config on GitHub nor MetaMask's hosted stale list), and `vercel.app` as a whole is not blocked. Phishing-list hits show the full-page "Deceptive site ahead" block instead, not this dialog.
-- This dialog comes from MetaMask's site scanning ("security alerts"), which MetaMask runs with partners including Blockaid. Which provider flagged the site is not shown. A plausible trigger is a brand-new domain on shared `vercel.app` hosting that asks users to deposit into a contract. That is a guess, not confirmed.
-- A false-positive report was submitted to Blockaid (https://report.blockaid.io/mistake) on 4 Dec 2026 at 20:23 (Istanbul), pointing to this repository and the verified contracts. Blockaid's review is pending. A MetaMask support request (same text) is the other route.
+- This dialog came from MetaMask's site scanning ("security alerts"), which MetaMask runs with partners including Blockaid. Which provider flagged the site was not shown. A plausible trigger is a brand-new domain on shared `vercel.app` hosting that asks users to deposit into a contract. That is a guess, not confirmed.
+- A false-positive report was submitted to Blockaid (https://report.blockaid.io/mistake) on 4 Dec 2026 at 20:23 (Istanbul), pointing to this repository and the verified contracts. The warning was gone when we checked again on 5 Dec at 12:37; we received no separate notice, so we assume the report was accepted.
 - The domain stays as it is: the guardian passkeys are bound to it (WebAuthn rpId), so moving to another domain would make every existing passkey unusable.
 
 ## 8. Architecture
@@ -358,7 +358,7 @@ cd contracts && forge install foundry-rs/forge-std OpenZeppelin/openzeppelin-con
 | Guardian set limits, rotate key | 🟡 Partial | In the contract and tests, no UI yet |
 | Mainnet | ❌ Not started | Needs an audit first |
 
-**Known limitations:** Native AVAX only (no tokens). One guardian per vault. The contract does not check WebAuthn rpId/origin (see 8.1). The relayer has no per-vault rate limit yet. Queued transfers do not reserve balance; payout checks the balance at execution. MetaMask currently shows a false-positive warning on the domain (reported).
+**Known limitations:** Native AVAX only (no tokens). One guardian per vault. The contract does not check WebAuthn rpId/origin (see 8.1). The relayer has no per-vault rate limit yet. Queued transfers do not reserve balance; payout checks the balance at execution.
 
 **Next steps:** rpId/origin check and challenge expiry in the contract; time-lock on guardian rotate and limit changes; ERC-20/stablecoin support; several guardians; alerts (Telegram/SMS/e-mail); an SDK for wallets and exchanges; an independent security audit before mainnet; a legal review of the B2B product under crypto-asset service provider rules.
 
