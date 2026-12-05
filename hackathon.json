@@ -2,23 +2,24 @@
   "$schema": "https://hackathon.4visiontalks.com/template/hackathon.schema.json",
   "event": "defi-hackathon-2026-12",
   "project": {
-    "name": "TODO",
-    "oneLiner": "TODO: one sentence, what it does and for whom",
+    "name": "GuardVault",
+    "oneLiner": "An AVAX vault that puts bank-style anti-fraud rules on chain (new-payee delay, address-poisoning block, USD daily limit, freeze) with a passkey guardian verified by Avalanche's secp256r1 precompile, for people who hold crypto but are not crypto experts.",
     "tracks": [
-      "TODO: trading | lending | payments | infra | rwa | tokenization"
+      "infra",
+      "payments"
     ]
   },
   "team": [
     {
-      "name": "TODO",
-      "github": "TODO",
-      "role": "TODO"
+      "name": "Nergis Kartal",
+      "github": "nergiskartal",
+      "role": "Solo: product, contracts, frontend, relayer, demo"
     }
   ],
   "links": {
-    "repository": "TODO: https://github.com/you/your-fork",
-    "demoVideo": "TODO: public link, 2.5 minutes at most",
-    "liveDemo": "TODO: deployed frontend URL (Vercel or similar)",
+    "repository": "https://github.com/nergiskartal/defi-hackathon-template",
+    "demoVideo": "https://youtu.be/5c2Uc3kvQFk",
+    "liveDemo": "https://guardvault-delta.vercel.app",
     "pitchDeck": ""
   },
   "network": "fuji",

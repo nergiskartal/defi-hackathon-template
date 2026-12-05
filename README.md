@@ -1,37 +1,9 @@
-<!--
-╔══════════════════════════════════════════════════════════════════════════╗
-  DEFI HACKATHON TEMPLATE · 4Vision × Team1 Türkiye · Avalanche
+# GuardVault
 
-  How to use it:
-  1. Fork https://github.com/Zireaelst/defi-hackathon-template (fork, do not
-     "Use this template": the jury links your project to the event through
-     the fork). Rename the fork to your project's name if you like.
-  2. Build your project in the fork from kickoff, 2 Dec 2026 19:00 Istanbul.
-     No code from before kickoff and no existing projects; the oldest
-     project commit and every deployment must be after kickoff.
-  3. Fill in every section of this README and hackathon.json. Replace each
-     "TODO" with real content. A section that does not apply gets "N/A" plus
-     one line saying why.
-  4. Before you submit: no "TODO" may be left in this file, and every
-     contract and transaction you list must be found on chain. Check with:
-       node scripts/check-submission.mjs
-  5. Delete this comment block and the participant notice below.
-
-  The jury reads this README first and often only this README. If something
-  is not written here, assume the jury will not know it.
-  A filled-in example lives in docs/EXAMPLE_README.md.
-╚══════════════════════════════════════════════════════════════════════════╝
--->
-
-> [!IMPORTANT]
-> **Participant?** Fork this repo, build your project in the fork and fill in this README and `hackathon.json`. Full instructions are in [docs/PARTICIPANT_GUIDE.md](docs/PARTICIPANT_GUIDE.md), the rules are in [HACKATHON.md](https://hackathon.4visiontalks.com/HACKATHON.md), and a filled-in example is in [docs/EXAMPLE_README.md](docs/EXAMPLE_README.md). Delete this notice when you start.
-
-# TODO: Project name
-
-**TODO: One sentence that says what the project does and for whom.**
+**An AVAX vault that puts bank-style anti-fraud rules on chain (new-payee delay, address-poisoning block, USD daily limit, freeze), with a passkey on a second device as guardian, for people who hold crypto but are not crypto experts.**
 
 <!-- Optional: a logo or a hero screenshot. Put images in docs/assets/. -->
-<!-- ![Screenshot](docs/assets/hero.png) -->
+[![GuardVault demo video](https://img.youtube.com/vi/5c2Uc3kvQFk/hqdefault.jpg)](https://youtu.be/5c2Uc3kvQFk)
 
 ---
 
@@ -42,17 +14,17 @@
 | | |
 |---|---|
 | **Event** | DeFi Hackathon · 4Vision × Team1 Türkiye · 2–5 Dec 2026 · Arkhaus İstanbul |
-| **Challenge / track** | TODO: Trading & Liquidity / Lending & Yield / Payments & Stablecoins / DeFi Infrastructure & Risk / Real-World Assets / Tokenization |
-| **Short description** | TODO: 2 to 3 sentences. The problem, what you built, why it matters. |
-| **Repository** | TODO: URL of this fork |
-| **Live demo** | TODO: URL of the deployed frontend that talks to your contracts (required; Vercel or similar, not localhost, not a tunnel) |
-| **Demo video** | TODO: 2.5 minutes at most (YouTube, Loom, Drive with public access) |
-| **Pitch deck** | TODO: link with public access, or "N/A" (optional) |
-| **Network** | TODO: Avalanche Fuji (43113) / Avalanche C-Chain (43114) / own Avalanche L1 (name, chain ID) |
-| **L1 bonus claimed** | TODO: Yes / No. If yes, fill in section 3.3 |
-| **Tech stack** | TODO: one line, e.g. Solidity, Foundry, Next.js, viem, Chainlink |
-| **Team** | TODO: names, linked to the [Team](#14-team) section |
-| **Status** | TODO: Working end to end / Partially working / Prototype with mocked parts |
+| **Challenge / track** | DeFi Infrastructure & Risk (main), Payments & Stablecoins |
+| **Short description** | Crypto users lose money to scams that a bank would stop: payments to a brand-new payee, poisoned lookalike addresses, sudden large withdrawals from a stolen wallet. GuardVault is a non-custodial vault on Avalanche that enforces those rules in the contract itself: the first payment to a new payee waits and can be cancelled, lookalike addresses are rejected, spending over a USD daily limit (Chainlink AVAX/USD) needs the guardian, and the vault can be frozen. The guardian is a passkey (Face ID / fingerprint) on a second device, verified on chain with Avalanche's secp256r1 precompile, so no second wallet or seed phrase is needed. |
+| **Repository** | https://github.com/nergiskartal/defi-hackathon-template |
+| **Live demo** | https://guardvault-delta.vercel.app |
+| **Demo video** | https://youtu.be/5c2Uc3kvQFk (2:03) |
+| **Pitch deck** | N/A (the README and the demo video cover the pitch) |
+| **Network** | Avalanche Fuji (43113) |
+| **L1 bonus claimed** | No |
+| **Tech stack** | Solidity 0.8.28, Foundry, OpenZeppelin 5.5 (WebAuthn/P256), Chainlink AVAX/USD, Avalanche secp256r1 precompile (ACP-204), Vite + React, wagmi, viem, ox, Vercel Functions (relayer) |
+| **Team** | [Nergis Kartal](#14-team) |
+| **Status** | Working end to end on Fuji; nothing mocked |
 
 ## 2. Event partner technologies
 
@@ -66,18 +38,20 @@ list them if you used them.
 
 **Partner(s) of this event:** Avalanche (main). DT Cloud and Boundless (supporters).
 
-**Did you use the partner's products?** TODO: Yes / No. If no, one line on why.
+**Did you use the partner's products?** Yes.
 
-**What Avalanche does in this product:** TODO: the feature that relies on it.
+**What Avalanche does in this product:** The guardian is a phone/laptop passkey, and passkeys sign with P-256 (secp256r1), not the secp256k1 curve Ethereum accounts use. Avalanche C-Chain has a native secp256r1 verification precompile (ACP-204, address `0x…0100`), so the vault checks the passkey's WebAuthn signature on chain for about 7,250 gas. That is what makes a biometric guardian practical: approving, freezing and unfreezing cost about 55–130k gas in total on Fuji (measured below). Everything else runs on C-Chain too: the vaults, the factory and the Chainlink AVAX/USD feed that prices the daily limit.
 
-**What you would lose on another EVM chain:** TODO: one or two concrete points, or "Nothing specific; we chose it because …".
+**What you would lose on another EVM chain:** On a chain without a P-256 precompile the same contract falls back to verifying the signature in Solidity: about 240,800 gas instead of ~7,250 for the check alone, and `guardianApprove` goes from ~102k to ~360k execution gas (measured below). The passkey guardian would still work, but every guardian action would be several times more expensive, which hurts exactly the emergency actions (freeze) that must be cheap and fast.
 
 | Partner | Product | What it does in your project | How central is it? |
 |---|---|---|---|
-| Avalanche | TODO: e.g. C-Chain, own L1, ICM, ICTT, Builder Console, Avalanche MCP | TODO: the feature that relies on it | TODO: Core (the project does not work without it) / Supporting / Minor |
-| TODO | TODO | TODO | TODO |
+| Avalanche | C-Chain (Fuji) with the secp256r1 precompile (ACP-204) | On-chain verification of the guardian passkey's WebAuthn signature in every guardian action | Core (the guardian design depends on cheap P-256 verification) |
+| Avalanche | C-Chain (Fuji): contracts, Chainlink AVAX/USD on Fuji | Vaults, factory and the USD daily limit | Core |
+| Avalanche | Builder Console faucet, Avalanche MCP server | Test AVAX; docs, ACP and onchain lookups during development | Supporting |
+| DT Cloud, Boundless | Not used | We had no off-chain compute or proving need; the relayer runs on Vercel | N/A |
 
-**Bonus tasks attempted:** TODO: "L1 bonus" (details in section 3.3), or "None".
+**Bonus tasks attempted:** None.
 
 **Measured: guardian passkey check with and without Avalanche's secp256r1 precompile.** GuardVault verifies the guardian's WebAuthn signature with OpenZeppelin `WebAuthn` → `P256.verify`, which uses the P-256 precompile at `0x…0100` when the chain has it (Avalanche C-Chain, ACP-204) and otherwise falls back to verifying in Solidity.
 
@@ -124,13 +98,7 @@ and the explorer for verified source. If your project deploys nothing, write
 
 <!-- Only if you claim the L1 bonus. Otherwise write "N/A: we run on C-Chain." -->
 
-| | |
-|---|---|
-| **Name / chain ID** | TODO |
-| **RPC URL** | TODO: must stay reachable through judging |
-| **Explorer** | TODO |
-| **Gas token, validators, allowlists** | TODO |
-| **Why not C-Chain** | TODO: the technical reason (own gas token, permissioned access, compliance, fee model, custom VM) |
+N/A: we run on Avalanche C-Chain (Fuji). GuardVault needs the C-Chain's secp256r1 precompile and Chainlink AVAX/USD feed, not its own gas token or permissioning.
 
 ## 4. Built at the event
 
@@ -142,7 +110,7 @@ An idea you had earlier is fine. Open-source libraries, frameworks and
 starter kits are fine; list them. AI use is unlimited; say how you used it.
 -->
 
-- **First commit of the project:** TODO: date and time, with timezone (after kickoff)
+- **First commit of the project:** 3 Dec 2026, 15:28 Istanbul (UTC+3), [`d9cbe7a`](https://github.com/nergiskartal/defi-hackathon-template/commit/d9cbe7a), after kickoff on 2 Dec 19:00. The commits before it are the event template.
 - **Open-source libraries / starter kits:** [OpenZeppelin Contracts v5.5.0](https://github.com/OpenZeppelin/openzeppelin-contracts) (`ReentrancyGuard`, `WebAuthn`/`P256`, `Base64`), [forge-std](https://github.com/foundry-rs/forge-std), [Foundry](https://github.com/foundry-rs/foundry).
 - **How you used AI:** The contract (`contracts/src/GuardVault.sol`) and its tests (`contracts/test/GuardVault.t.sol`) were written with Claude (Opus) on claude.ai on 3 Dec 2026, 10:40–10:56 Istanbul, after kickoff; not published or taken from another project before. Setup, deployment and frontend were done with Claude Code, using the Avalanche MCP server for docs and onchain lookups.
 
@@ -150,29 +118,51 @@ starter kits are fine; list them. AI use is unlimited; say how you used it.
 
 ## 5. Problem
 
-TODO: Who has this problem, how they deal with it today, and why that is not good enough. Concrete beats general: one real scenario is better than three abstract claims.
+Most crypto losses of ordinary users are not protocol hacks but payments the user (or a thief) makes from their own wallet:
+
+- **Address poisoning.** A scammer sends a tiny transfer from an address that starts and ends like one of your real contacts. Next time you copy an address from your history, you copy theirs, and the money is gone.
+- **"Send it now" scams.** Fake support, fake investment, fake relative in trouble: the victim is rushed into a first-ever payment to a new address.
+- **Stolen wallet or phone.** Whoever holds the key can empty the wallet in one transaction, at any hour.
+
+A bank stops much of this with simple rules: a delay on the first payment to a new payee, a daily limit, a second factor for big amounts, and a freeze button. A normal wallet has none of them: one signature moves everything, instantly and irreversibly. Multisigs exist, but they ask an ordinary user to manage a second wallet and a second seed phrase, which is exactly the kind of user who does not.
 
 ## 6. Solution
 
-TODO: What you built and how it solves the problem. Describe the user's path through the product step by step.
+GuardVault is a personal vault contract (one per user, created by a factory) that enforces those bank rules on chain. The owner keeps their normal wallet; the guardian is a passkey on a second device (phone Face ID / fingerprint), so there is no second seed phrase.
 
-1. TODO: The user does …
-2. TODO: The contract / system does …
-3. TODO: The result is …
+1. **The user opens a vault** on the live site: creates a passkey on their phone (the guardian), and the factory deploys their vault with a $0.50 daily limit and a 2-minute new-payee delay (demo values), funded with a first deposit.
+2. **They send from the vault.** To a trusted contact under the daily limit, the money goes at once. To a new payee, the payment is queued and can be cancelled during the delay; after it the owner executes it and the payee becomes trusted. If the amount would push today's total over the USD limit (priced with Chainlink AVAX/USD), it waits for the guardian passkey. If the price feed is stale or broken, the vault fails safe and asks for the guardian too.
+3. **Address poisoning is blocked.** A payee whose first 2 and last 2 bytes match a trusted contact but who is not that contact is rejected, by the contract and with a plain-language warning in the app.
+4. **Stolen wallet:** the owner can freeze the vault, and so can the guardian alone, from any device and without a wallet: the passkey signs and our relayer pays the gas. Only the guardian can unfreeze.
 
-**What makes it different:** TODO: one or two points that set this apart from existing protocols.
+**What makes it different:**
+- The protection lives in the contract, not in a wallet's UI warning, so a thief with the owner's key still faces the delay, the limit and the freeze.
+- The second factor is a passkey verified on chain through Avalanche's secp256r1 precompile: no second wallet, no seed phrase, cheap enough for everyday use.
 
-**Business model:** TODO: who pays, for what, how much.
+**Business model:** GuardVault is non-custodial: we never touch user funds and take no commission on transfers. Revenue comes from the security service.
+1. **Individuals (freemium).** Free: one vault with the basic rules (new-payee delay, lookalike block, daily limit, passkey guardian). Premium (assumption: $3–5 a month): several guardians, custom rules (by time, country, token), guardian gas paid by the relayer, Telegram/SMS/e-mail alerts.
+2. **SDK / licence for wallets and exchanges (B2B2C), the main path to scale.** Wallets and exchanges add "GuardVault protection" to their withdrawal flow, priced per active protected user or as a yearly licence. Their gain: less fraud-driven support load and reputational damage.
+3. **SMB and DAO treasuries (SaaS).** Multi-approval, spending policies, a vendor address book and an audit log, as a monthly subscription by number of vaults and approvers.
+
+Go-to-market: start with crypto users and communities in Türkiye; the first B2B target is a Turkish exchange or wallet that wants protection in its withdrawal flow. Costs: relayer gas (a guardian action is about 55–130k gas on Avalanche, low thanks to the precompile; about 0.0003 AVAX in our estimate), smart-contract audits, infrastructure.
 
 ## 7. Demo
 
 <!-- Screenshots or GIFs of the real product. Put the files in docs/assets/. -->
 
-TODO: Screenshots of the key screens.
+![GuardVault home screen on the live site](docs/assets/home.png)
 
-<!-- ![Main screen](docs/assets/screenshot-1.png) -->
+The [demo video](https://youtu.be/5c2Uc3kvQFk) (2:03) shows every screen: opening a vault, a queued first payment, the over-limit approval with the passkey, and the walletless freeze.
 
-**How to try it:** TODO: "do X - see Y" steps a judge can finish in under two minutes, plus any test wallet, faucet link or sample input they need. Never put real secrets or private keys here.
+**How to try it:** You need MetaMask (or another browser wallet) on Avalanche Fuji with a little test AVAX from the [Builder Console faucet](https://build.avax.network/console/primary-network/faucet), and a device that supports passkeys (phone or laptop with Face ID / fingerprint / Windows Hello).
+
+1. Open https://guardvault-delta.vercel.app and connect the wallet (the app offers to switch to Fuji).
+2. **Kasam → open a vault:** create the security key (passkey), then confirm the deposit (e.g. 0.1 AVAX) in the wallet.
+3. **Gönder:** send 0.01 AVAX to any address you control → "queued, new payee"; after 2 minutes press **Şimdi gönder** in **Bekleyenler** (or **İptal et** to cancel).
+4. Send more than ~$0.50 → it waits for the security key; **Güvenlik anahtarıyla onayla** in **Bekleyenler**.
+5. **Acil durum:** with no wallet connected, enter your vault address and press **Kasayı dondur (cüzdansız)**; only the passkey is asked. Unfreeze in **Güvenlik**.
+
+MetaMask may show a "Malicious site" warning on this new domain; see the note below. Everything runs on testnet; no real funds.
 
 **Recorded demo run (Fuji, 4 Dec 2026, from the live site).** Vault `0xF0be1aA943B16201fc9FfE0972363EfEBEa2911d`; every transaction is listed with its events in [section 3.2](#32-transactions-the-demo-shows).
 
@@ -211,22 +201,32 @@ indexer, AI model calls, other protocols.
 
 ```mermaid
 flowchart LR
-    User([User]) --> Frontend[TODO: Frontend]
-    Frontend --> Wallet[TODO: Wallet]
-    Wallet --> Contracts[(TODO: Contracts on Fuji / L1)]
-    Contracts --> Oracle[TODO: Oracle / price feed]
-    Frontend --> Backend[TODO: Backend / indexer, if any]
+    User([User]) --> Frontend[Frontend: Vite + React on Vercel]
+    Frontend --> Wallet[Owner wallet: MetaMask]
+    Frontend --> Passkey[Guardian passkey: WebAuthn on phone/laptop]
+    Wallet -->|createVault, send, execute, cancel, freeze| Contracts[(GuardVaultFactory + GuardVault on Fuji)]
+    Frontend -->|signed guardian action| Relayer[Relayer: Vercel Function /api/relay]
+    Relayer -->|guardianFreeze/Unfreeze/Approve/Cancel/AddPayee| Contracts
+    Contracts -->|P-256 verify| Precompile[secp256r1 precompile 0x…0100]
+    Contracts -->|AVAX/USD| Oracle[Chainlink AVAX/USD on Fuji]
 ```
 
 **Components**
 
 | Component | Responsibility | Tech |
 |---|---|---|
-| TODO | TODO | TODO |
+| `GuardVaultFactory` | Deploys one vault per user with the guardian public key and limits; lists each owner's vaults (`vaultsOf`) | Solidity |
+| `GuardVault` | Holds AVAX; enforces new-payee delay, lookalike block, USD daily limit, freeze; verifies guardian passkey signatures | Solidity, OpenZeppelin `WebAuthn`/`P256`, Chainlink |
+| Frontend | Turkish, plain-language UI: open vault, send with live checks and forecast, pending list with countdown, security, emergency freeze | Vite, React, wagmi, viem, ox (`WebAuthnP256`) |
+| Relayer | Pays gas for guardian actions so they work without a wallet; allow-list, factory check, simulation before sending | Vercel Function, viem |
+| Price feed | AVAX/USD for the daily limit | Chainlink on Fuji (`0x5498…06aD`) |
 
-**Key flows:** TODO: walk through the most important transaction end to end, e.g. "When the user deposits, the vault reads the price from X, mints shares and …"
+**Key flows:** *Over-limit payment.* The owner calls `send(to, amount)`. The vault reads Chainlink AVAX/USD, converts the amount to USD (8 decimals) and adds it to today's total; over the limit, it stores the transfer as pending with `needsGuardian` and emits `Queued`. In the app the guardian presses approve: the frontend reads `challengeFor(keccak256(abi.encode("APPROVE", id)))`, which binds vault, chain ID, guardian nonce and action; the passkey signs it with user verification; the relayer simulates and sends `guardianApprove(id, auth)`; the vault verifies the WebAuthn signature through the secp256r1 precompile, bumps the nonce and pays out (`GuardianApproved`, `Sent`).
 
-**Design decisions:** TODO: the two or three choices that shaped the system and why you made them.
+**Design decisions:**
+- **Passkey guardian, verified on chain.** A second wallet would be safer than nothing but is unusable for our target user. A passkey is already on their phone; Avalanche's P-256 precompile makes checking it on chain cheap.
+- **Rules in the contract, not in the app.** The app only explains what the contract will do; a stolen owner key cannot skip the delay, the limit or the freeze.
+- **Fail safe.** If the price is stale or the feed breaks, every send needs the guardian instead of passing unchecked. No admin, no upgrade, no pause key: the factory has no owner and each vault only knows its owner and guardian.
 
 **Relayer: a real infrastructure component (`frontend/api/relay.ts`)**
 
@@ -253,39 +253,46 @@ valid answer; an empty row is not.
 
 | Risk | Applies? | How it is handled | Test |
 |---|---|---|---|
-| Reentrancy | TODO | TODO | TODO |
-| Oracle manipulation / stale prices | TODO | TODO | TODO |
-| Liquidation / insolvency / bad debt | TODO | TODO | TODO |
-| Access control (admin, upgrade, pause) | TODO | TODO | TODO |
-| Decimals and rounding | TODO | TODO | TODO |
-| Front-running / MEV | TODO | TODO | TODO |
-| First-depositor / share inflation (vaults) | TODO | TODO | TODO |
+| Reentrancy | Yes: the vault pays out with a low-level `call`. | `send`, `execute` and `guardianApprove` are `nonReentrant`; state (status `Executed`, spent amount) is written before `_pay`; a failed payout reverts (`TransferFailed`). | `test_RevertWhen_PayeeRejectsFunds` |
+| Oracle manipulation / stale prices | Yes: the daily limit is priced with Chainlink AVAX/USD. | Chainlink aggregator (not a DEX spot price). A non-positive answer, a zero `updatedAt`, an answer older than `maxPriceAge` (86,400 s on Fuji) or a reverting feed all count as "no price", and then every send needs the guardian (fail safe). | `test_StalePrice_FailsSafe_NeedsGuardian`, `test_BrokenFeed_FailsSafe`, `test_UsdValue` |
+| Liquidation / insolvency / bad debt | N/A: no lending, no borrowing, no shares; each vault only holds its owner's AVAX. | A payout checks the balance at execution (`InsufficientBalance`). | `test_RevertWhen_InsufficientBalance` |
+| Access control (admin, upgrade, pause) | Yes. | No admin, no proxy, no upgrade. Owner is immutable; only the owner can `send`, `execute`, `cancel`, `freeze`. Guardian actions need a valid passkey signature over a vault/chain/nonce/action-bound challenge. The owner can freeze but not unfreeze. A stolen owner key still faces the delay and the limit. | `test_RevertWhen_NotOwner`, `test_OwnerCanFreezeButNotUnfreeze`, `test_StolenKey_AttackerCannotDrainQuickly`, `test_GuardianRotate_OldKeyStopsWorking` |
+| Decimals and rounding | Yes: wei (18) × feed (8) → USD (8). | `usd = amount * price * 1e8 / 10**(18 + feedDecimals)`, reading `decimals()` from the feed; rounding down can only under-count by less than $0.00000001 per transfer. The day resets on `block.timestamp / 1 days` (UTC). | `test_UsdValue`, `test_LimitAccumulatesOverTheDay_AndResets` |
+| Front-running / MEV | Low. | No prices are traded and no slippage exists. A guardian signature seen in the mempool can only be submitted as is (same action, same vault), so copying it does nothing new; the nonce makes it single-use. | `test_RevertWhen_SignatureReplayed`, `test_RevertWhen_SignatureForOtherAction` |
+| First-depositor / share inflation (vaults) | N/A: a GuardVault is a personal vault without shares or other depositors' accounting. | — | — |
 | Guardian WebAuthn signature: rpId / origin not checked on chain | Yes, accepted for the hackathon. OpenZeppelin `WebAuthn.verify` deliberately skips the `rpIdHash` in `authenticatorData` and the `origin` in `clientDataJSON`; GuardVault adds no such check. **Impact:** the contract accepts any valid signature from the guardian key over the right challenge, whichever site or client asked for it. Browsers and authenticators only let `guardvault-delta.vercel.app` (and its own subdomains) use the passkey, so a phishing site on another domain cannot get a signature. The remaining risk is a compromised frontend on the real domain (Vercel account takeover, malicious npm dependency, XSS) or a malicious extension/native client: the passkey prompt does not show which action is being signed, so the user could approve, for example, `ADD_PAYEE`, `SET_LIMITS` or `ROTATE` without seeing it. Moving funds still needs the owner's wallet for `send`. | **In place:** the challenge binds vault address, chain ID, the guardian nonce and the exact action and arguments (`challengeFor`), so a signature works once, for one action, on one vault (no replay, no reuse for another action); user verification (biometric/PIN) is required. **Next:** (1) store the expected `rpIdHash` (`sha256("guardvault-delta.vercel.app")`) per vault and check it and the `origin` prefix in `_checkGuardian` (one sha256 and a compare; a contract change, not made yet); (2) add an expiry to the challenge, as OpenZeppelin recommends; (3) time-lock `guardianRotate` and `guardianSetLimits`; (4) custom domain, Vercel 2FA, pinned dependencies and a strict CSP for the frontend. | Binding covered by `test_RevertWhen_SignatureReplayed`, `test_RevertWhen_SignatureForOtherAction`, `test_RevertWhen_WrongPasskeySigns`, `test_RevertWhen_UserNotVerified`. No test for rpId/origin, because the contract does not check them. |
 
 | Relayer abuse (draining its gas money, relaying for other contracts) | Yes | Only five guardian functions, only on vaults from our factory, and only calls that pass simulation are sent, so every relayed transaction carries a valid passkey signature for that vault. The remaining abuse is a vault owner spending the relayer's gas on their own valid guardian actions (e.g. freeze/unfreeze in a loop). The wallet holds a small amount of test AVAX, gas per call is capped at 600k, and when it runs out the app shows the error and the owner's wallet can still call the vault directly. **Next:** per-vault rate limit and a balance alert. | Reject paths checked against Fuji with a throwaway key: disallowed function → 400, non-GuardVault address → 403, fake passkey signature → 422 `BadGuardianSignature`, nothing sent. |
 
-**Static analysis:** TODO: e.g. `slither .` results, or "Not run".
+**Static analysis:** Foundry's built-in linter (`forge build`, Foundry 1.10.1), no compiler warnings. Slither/Aderyn were not run. Lint findings and our assessment:
+
+| Lint | Count | Assessment |
+|---|---|---|
+| `arbitrary-send-eth` | 2 | By design: the owner chooses the payee; the delay, lookalike check, limit and freeze are the guard. |
+| `block-timestamp` | 6 | Used for the new-payee delay and the UTC day of the limit; a few seconds of validator skew does not matter at these scales. |
+| `unsafe-typecast` | 4 | `uint64(block.timestamp)` (safe for billions of years) and `uint256(answer)` after an `answer > 0` check. |
+| `reentrancy-events` | 3 | `Sent` is emitted after the payout; the functions are `nonReentrant` and state is updated before the call, so only log order is affected. |
+| `non-reentrant-not-first` | 3 | `onlyOwner`/`notFrozen` run first; they make no external calls. |
+| `environment-read-across-mutation` | 5 | Test file only (`block.timestamp` around `vm.warp`). |
+
+25 Foundry tests (1 fuzz) pass.
 
 ## 9. Tech stack
 
 | Layer | Technology | Why this choice |
 |---|---|---|
-| Contracts | TODO: e.g. Solidity, Foundry, OpenZeppelin | TODO |
-| Frontend | TODO | TODO |
-| Backend / indexing | TODO | TODO |
-| Oracles / data | TODO | TODO |
-| AI / ML | TODO: model, provider, framework, or "N/A" | TODO |
-| Blockchain | TODO: network, language, tooling | TODO |
+| Contracts | Solidity 0.8.28, Foundry 1.10, OpenZeppelin 5.5.0 (`ReentrancyGuard`, `WebAuthn`, `P256`) | Audited, maintained WebAuthn/P-256 code that uses the precompile when present |
+| Frontend | Vite 8, React 19, TypeScript, wagmi 3, viem 2, ox (`WebAuthnP256`) | Small static app; ox handles passkey creation/signing and returns WebAuthn data in the shape the contract needs |
+| Backend / indexing | Vercel Function (`/api/relay`), viem; no indexer (the app reads state from the vault directly) | Relayer next to the frontend, key kept as a Vercel secret |
+| Oracles / data | Chainlink AVAX/USD on Fuji | Standard, decentralized feed with a heartbeat we can check for staleness |
+| AI / ML | N/A in the product | AI was used to build it (section 4), not inside it |
+| Blockchain | Avalanche Fuji C-Chain, secp256r1 precompile (ACP-204), Routescan/Snowtrace verification | Native P-256 verification for the passkey guardian |
 
 ## 10. AI and agents
 
 <!-- If your project has no AI component, write "N/A". -->
 
-- **Model(s) and provider:** TODO
-- **What the AI decides on its own:** TODO: which decisions the agent takes without a human, and which still need one.
-- **Tools / onchain actions available to the agent:** TODO, with their limits (spending caps, allowlists, session keys).
-- **Agent loop:** TODO: how it observes, decides and acts, and how often.
-- **Guardrails:** TODO: limits, validations, human approval steps, what happens when the model is wrong.
+N/A: GuardVault has no AI component in the product. AI tools used to build it are listed in section 4.
 
 ## 11. Getting started
 
@@ -320,12 +327,18 @@ cd contracts && forge install foundry-rs/forge-std OpenZeppelin/openzeppelin-con
 ## 12. Project structure
 
 ```text
-TODO: a short tree of the important folders and files, e.g.
 .
-├── contracts/      Solidity contracts, tests and deploy scripts
-├── app/            frontend
-├── hackathon.json  facts for the jury and the judge tool
-└── docs/           diagrams and screenshots
+├── contracts/
+│   ├── src/GuardVault.sol        GuardVault and GuardVaultFactory
+│   ├── test/GuardVault.t.sol     25 Foundry tests (1 fuzz)
+│   ├── script/Deploy.s.sol       factory deployment
+│   └── broadcast/                recorded Fuji deployment
+├── frontend/
+│   ├── src/                      React app (Turkish UI), passkey and guardian helpers
+│   └── api/relay.ts              relayer (Vercel Function)
+├── scripts/check-submission.mjs  submission checker from the template
+├── docs/assets/                  screenshot
+└── hackathon.json                facts for the jury and the judge tool
 ```
 
 ## 13. What works, what does not
@@ -334,19 +347,27 @@ TODO: a short tree of the important folders and files, e.g.
 
 | Feature | Status | Notes |
 |---|---|---|
-| TODO | ✅ Working / 🟡 Partial / 🧪 Mocked / ❌ Not started | TODO |
+| Open a vault with a passkey guardian (factory) | ✅ Working | Live on Fuji |
+| Rule 1: new-payee delay, cancel during the delay, auto-trust after | ✅ Working | Demo tx in 3.2 |
+| Rule 2: address-poisoning lookalike block | ✅ Working | Contract + app warning; demo addresses in section 7 |
+| Rule 3: USD daily limit (Chainlink) with guardian approval | ✅ Working | Demo tx in 3.2 |
+| Rule 4: freeze (owner or guardian), unfreeze (guardian only) | ✅ Working | Walletless freeze through the relayer, demo tx in 3.2 |
+| Relayer for guardian actions | ✅ Working | Allow-list, factory check, simulation |
+| Guardian add payee | ✅ Working | In the app (Güvenlik) |
+| Guardian set limits, rotate key | 🟡 Partial | In the contract and tests, no UI yet |
+| Mainnet | ❌ Not started | Needs an audit first |
 
-**Known limitations:** TODO
+**Known limitations:** Native AVAX only (no tokens). One guardian per vault. The contract does not check WebAuthn rpId/origin (see 8.1). The relayer has no per-vault rate limit yet. Queued transfers do not reserve balance; payout checks the balance at execution. MetaMask currently shows a false-positive warning on the domain (reported).
 
-**Next steps:** TODO: what you would build in the next 3 months, and what you need for it.
+**Next steps:** rpId/origin check and challenge expiry in the contract; time-lock on guardian rotate and limit changes; ERC-20/stablecoin support; several guardians; alerts (Telegram/SMS/e-mail); an SDK for wallets and exchanges; an independent security audit before mainnet; a legal review of the B2B product under crypto-asset service provider rules.
 
 ## 14. Team
 
 | Name | Role in this project | GitHub | Contact (X / LinkedIn) |
 |---|---|---|---|
-| TODO | TODO | TODO | TODO |
+| Nergis Kartal | Solo: product, contracts, frontend, relayer, demo | [@nergiskartal](https://github.com/nergiskartal) | via GitHub |
 
-**After the hackathon:** TODO: will you keep building, and how much time can the team give it?
+**After the hackathon:** The plan is to start with crypto users and communities in Türkiye and look for a first B2B partner (a Turkish exchange or wallet) for withdrawal protection; before mainnet, an independent security audit and a legal review of the B2B product.
 
 ## 15. Anything else
 
@@ -357,11 +378,15 @@ the questions judges usually ask (HACKATHON.md, Procedure step 6). Use
 whatever format you like, or delete the section.
 -->
 
-TODO: or delete this section.
+**Answers to likely questions**
+
+- *Is it custodial?* No. Each user has their own vault; no one else, including us, can move its funds. The relayer can only forward guardian actions the passkey signed, or refuse to.
+- *What if the user loses the phone with the passkey?* The guardian can be rotated with `guardianRotate` (needs the old guardian), and synced passkeys (iCloud Keychain, Google Password Manager) survive a lost device. Recovery without any guardian is a next step.
+- *What if the price feed stops?* The vault fails safe: every send needs the guardian until the price is fresh again.
 
 ## 16. License
 
-TODO: e.g. MIT, see [LICENSE](LICENSE). The template ships with MIT; change it if you need to.
+MIT, see [LICENSE](LICENSE).
 
 ---
 
